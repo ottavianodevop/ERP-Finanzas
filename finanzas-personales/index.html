@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101214">
+  <title>Finanzas personales</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">CONTROL FINANCIERO</p>
+        <h1>FINANZAS<span>.</span></h1>
+      </div>
+      <div class="top-actions">
+        <label class="month-control">
+          <span class="sr-only">Mes</span>
+          <input id="monthPicker" type="month">
+        </label>
+        <button class="icon-btn" id="settingsBtn" title="Configuración" aria-label="Configuración">⚙</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel overview">
+        <div class="section-line">
+          <div><p class="eyebrow">BALANCE DEL MES</p><h2 id="balance">$0</h2></div>
+          <span class="pill" id="balanceStatus">Sin movimientos</span>
+        </div>
+        <div class="summary-grid">
+          <div><span>Ingresos</span><strong class="positive" id="incomeTotal">$0</strong></div>
+          <div><span>Gastos</span><strong id="expenseTotal">$0</strong></div>
+          <div><span>Ahorros aportados</span><strong id="savingTotal">$0</strong></div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>Gastos sobre ingresos</span><strong id="expenseRatio">0%</strong></div>
+          <div class="progress"><i id="expenseProgress"></i></div>
+        </div>
+      </section>
+
+      <nav class="tabs" aria-label="Secciones">
+        <button class="tab active" data-tab="dashboard">Resumen</button>
+        <button class="tab" data-tab="fixed">Fijos</button>
+        <button class="tab" data-tab="savings">Ahorros</button>
+        <button class="tab" data-tab="casual">Ocasionales</button>
+        <button class="tab" data-tab="history">Historial</button>
+      </nav>
+
+      <section class="view active" id="view-dashboard">
+        <div class="section-heading"><div><p class="eyebrow">VISTA GENERAL</p><h2>Movimientos recientes</h2></div></div>
+        <div class="panel list-panel" id="recentList"></div>
+        <div class="two-actions">
+          <button class="primary-btn" data-open-form="income">＋ Registrar ingreso</button>
+          <button class="secondary-btn" data-open-form="fixed">＋ Registrar gasto</button>
+        </div>
+      </section>
+
+      <section class="view" id="view-fixed">
+        <div class="section-heading"><div><p class="eyebrow">COMPROMISOS DEL MES</p><h2>Gastos fijos</h2></div><button class="primary-btn compact" data-open-form="fixed">＋ Agregar</button></div>
+        <p class="muted small">Servicios, transporte, suscripciones y otros gastos recurrentes.</p>
+        <div class="panel list-panel" id="fixedList"></div>
+      </section>
+
+      <section class="view" id="view-savings">
+        <div class="section-heading"><div><p class="eyebrow">OBJETIVOS</p><h2>Mis ahorros</h2></div><button class="primary-btn compact" data-open-form="goal">＋ Objetivo</button></div>
+        <div class="panel list-panel" id="goalList"></div>
+      </section>
+
+      <section class="view" id="view-casual">
+        <div class="section-heading"><div><p class="eyebrow">GASTOS PRESCINDIBLES</p><h2>Gastos ocasionales</h2></div><button class="primary-btn compact" data-open-form="casual">＋ Agregar</button></div>
+        <p class="muted small">Delivery, salidas, compras impulsivas y gustos personales.</p>
+        <div class="panel list-panel" id="casualList"></div>
+      </section>
+
+      <section class="view" id="view-history">
+        <div class="section-heading"><div><p class="eyebrow">REGISTROS ANTERIORES</p><h2>Historial mensual</h2></div></div>
+        <div class="panel list-panel" id="historyList"></div>
+        <div class="panel export-panel">
+          <h3>Exportar información</h3>
+          <p class="muted small">Descargá los movimientos del mes seleccionado o imprimí un informe en PDF.</p>
+          <div class="two-actions">
+            <button class="secondary-btn" id="exportExcel">⇩ Excel</button>
+            <button class="secondary-btn" id="exportPdf">⇩ PDF / Imprimir</button>
+          </div>
+        </div>
+        <div class="panel export-panel">
+          <h3>Respaldo</h3>
+          <p class="muted small">Guardá una copia de todos los datos para trasladarlos a otro dispositivo.</p>
+          <div class="two-actions">
+            <button class="secondary-btn" id="backupBtn">Crear copia JSON</button>
+            <label class="secondary-btn file-label">Restaurar copia<input type="file" id="restoreInput" accept=".json,application/json"></label>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-note">Prototipo local · Los datos se guardan en este navegador</footer>
+  </div>
+
+  <dialog id="entryDialog">
+    <form id="entryForm" method="dialog">
+      <div class="dialog-head"><div><p class="eyebrow" id="formEyebrow">NUEVO REGISTRO</p><h2 id="formTitle">Agregar movimiento</h2></div><button type="button" class="icon-btn" id="closeDialog">✕</button></div>
+      <input type="hidden" id="entryType">
+      <label id="nameLabel">Concepto<input id="entryName" maxlength="70" placeholder="Ej. Internet" required></label>
+      <div class="form-row">
+        <label id="categoryLabel">Categoría<input id="entryCategory" maxlength="40" placeholder="Ej. Servicios"></label>
+        <label>Monto<input id="entryAmount" type="number" min="1" step="0.01" placeholder="0" required></label>
+      </div>
+      <label>Fecha<input id="entryDate" type="date" required></label>
+      <label class="check-row" id="paidWrap"><input id="entryPaid" type="checkbox" checked> Pagado</label>
+      <div id="goalFields" class="hidden">
+        <label>Motivo<input id="goalReason" maxlength="120" placeholder="¿Para qué estás ahorrando?"></label>
+        <div class="form-row">
+          <label>Meta total<input id="goalTarget" type="number" min="1" step="0.01" placeholder="Ej. 1500000"></label>
+          <label>Fecha objetivo<input id="goalDeadline" type="date"></label>
+        </div>
+      </div>
+      <div id="contributionFields" class="hidden">
+        <label>Objetivo<select id="goalSelect"></select></label>
+      </div>
+      <div class="dialog-actions"><button type="button" class="secondary-btn" id="cancelDialog">Cancelar</button><button type="submit" class="primary-btn">Guardar</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="settingsDialog">
+    <form method="dialog">
+      <div class="dialog-head"><div><p class="eyebrow">PREFERENCIAS</p><h2>Configuración</h2></div><button type="button" class="icon-btn" id="closeSettings">✕</button></div>
+      <label>Nombre del espacio<input id="spaceName" maxlength="35" placeholder="Mis finanzas"></label>
+      <p class="muted small">En esta primera versión los datos son locales. Para que dos celulares compartan información será necesaria una base de datos y autenticación en la futura versión Django.</p>
+      <button type="button" class="primary-btn full" id="saveSettings">Guardar</button>
+    </form>
+  </dialog>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
