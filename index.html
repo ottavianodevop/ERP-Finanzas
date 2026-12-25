@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Gastos fijos, ahorros y plata disponible, mes a mes. Funciona sin internet.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Finanzas">
+<meta name="theme-color" content="#12382E">
+<title>Finanzas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app-shell">
+
+<!-- ═══ 1. PANEL PRINCIPAL ═══ -->
+<main id="home">
+  <header class="topbar">
+    <div><p class="eyebrow" id="who">CONTROL FINANCIERO</p><h1>FINANZAS<span>.</span></h1></div>
+    <span class="badge" id="badge">● local</span>
+  </header>
+  <div class="toolbar">
+    <div class="month-nav"><button id="prev" aria-label="Mes anterior">‹</button><div id="mlabel" title="Elegir mes">Mes</div><button id="next" aria-label="Mes siguiente">›</button><input type="month" id="mpick" aria-label="Elegir mes"></div>
+    <button class="btn" data-screen="detail">⌄ Despliegue Info</button>
+    <button class="btn" id="syncBtn">⟳ Sincronizar</button>
+  </div>
+  <p id="status">Solo en este dispositivo</p>
+  <div class="viewer hidden" id="viewer"><span>Viendo:</span><select id="viewSel"></select></div>
+
+  <section class="hero">
+    <div class="hero-top"><p class="eyebrow">SUELDO DEL MES</p><button class="lime edit" id="salBtn">✎ Cargar / editar sueldo</button></div>
+    <form class="sheet hidden" id="salForm"><label>Sueldo de este mes<input id="salIn" type="number" min="0" step="0.01" required></label><button class="lime">Guardar</button></form>
+    <h2 id="salary">$0</h2>
+  </section>
+
+  <div class="cards">
+    <div class="cw"><p class="eyebrow">RESUMEN DEL MES</p><button class="card" data-entry="fixed"><i class="ico">☰</i><span>Fijos</span><strong id="tFixed">$0</strong><b>›</b></button></div>
+    <div class="cw"><p class="eyebrow">RESUMEN DEL MES</p><button class="card" data-entry="savings"><i class="ico">☰</i><span>Ahorros</span><strong class="positive" id="tSave">$0</strong><b>›</b></button></div>
+    <div class="cw"><p class="eyebrow">RESUMEN DEL MES</p><button class="card" data-entry="casual"><i class="ico">☰</i><span>Ocasionales</span><strong id="tCasual">$0</strong><b>›</b></button></div>
+  </div>
+</main>
+
+<!-- ═══ 2. PANEL INGRESO DE DATOS ═══ -->
+<section id="entry" class="screen entry hidden">
+  <div class="entry-head"><h3 id="entryTitle">Gasto fijo</h3><button class="lime" data-screen="home">✕ Cerrar</button></div>
+  <div class="seg hidden" id="savSeg"><button type="button" id="segDep">Sumar al ahorro</button><button type="button" id="segGoal">Nuevo objetivo</button></div>
+  <form class="sheet hidden" id="fxForm" data-kind="fixed">
+    <div class="form-row"><label>Nombre del gasto<input name="name" maxlength="70" placeholder="Ej. Internet" required></label><label>Etiqueta<input name="cat" maxlength="40" placeholder="Servicios"></label></div>
+    <label>Monto $<input name="amount" type="number" min="0" step="0.01" required></label>
+    <button class="lime">Guardar ›</button>
+  </form>
+  <form class="sheet hidden" id="csForm" data-kind="casual">
+    <div class="form-row"><label>Nombre del gasto<input name="name" maxlength="70" placeholder="Ej. Delivery" required></label><label>Etiqueta<input name="cat" maxlength="40" placeholder="Comida"></label></div>
+    <label>Monto $<input name="amount" type="number" min="0" step="0.01" required></label>
+    <button class="lime">Guardar ›</button>
+  </form>
+  <form class="sheet hidden" id="goalForm" data-kind="goal">
+    <div class="form-row"><label>Motivo<input name="name" maxlength="70" placeholder="Ej. Viaje a Punta Cana" required></label><label>Plazo<input name="deadline" type="date"></label></div>
+    <label>Monto a alcanzar $<input name="target" type="number" min="1" step="0.01" required></label>
+    <label>Ahorro de este mes $ (opcional)<input name="amount" type="number" min="0" step="0.01"></label>
+    <button class="lime">Guardar ›</button>
+  </form>
+  <form class="sheet hidden" id="depForm" data-kind="dep">
+    <label>Objetivo<select name="goalId" id="depGoal"></select></label>
+    <label>Monto ahorrado $<input name="amount" type="number" min="1" step="0.01" required></label>
+    <button class="lime">Guardar ›</button>
+  </form>
+</section>
+
+<!-- ═══ 3. PANEL MENSUAL (Despliegue Info) ═══ -->
+<section id="detail" class="screen hidden">
+  <div class="entry-head"><button class="btn" data-screen="home">‹ Volver</button><p class="eyebrow" id="dMonth"></p></div>
+  <section class="hero">
+    <div class="hero-top"><p class="eyebrow">SALDO RESTANTE</p><span class="lime-tag" id="salChip">Sueldo $0</span></div>
+    <h2 id="tAvail">$0</h2>
+  </section>
+  <div class="cards stack">
+    <div class="cw"><p class="eyebrow">RESUMEN DEL MES</p><button class="card" data-go="fixed"><i class="ico">☰</i><span>Fijos</span><strong id="dFixed">$0</strong><b>›</b></button></div>
+    <section class="acc" data-sec="fixed"><button class="btn full edit" id="copyPrev">⟲ Copiar fijos del mes anterior</button><div class="list" id="fixedList"></div></section>
+    <div class="cw"><p class="eyebrow">RESUMEN DEL MES</p><button class="card" data-go="savings"><i class="ico">☰</i><span>Ahorros</span><strong class="positive" id="dSave">$0</strong><b>›</b></button></div>
+    <section class="acc" data-sec="savings"><div class="list" id="goalList"></div><p class="eyebrow gap">APORTES DE ESTE MES</p><div class="list" id="depList"></div></section>
+    <div class="cw"><p class="eyebrow">RESUMEN DEL MES</p><button class="card" data-go="casual"><i class="ico">☰</i><span>Ocasionales</span><strong id="dCasual">$0</strong><b>›</b></button></div>
+    <section class="acc" data-sec="casual"><div class="list" id="casualList"></div></section>
+  </div>
+</section>
+
+<dialog id="syncDlg">
+  <div class="dlg-head"><h3>Sincronizar</h3><button class="btn" id="closeDlg" aria-label="Cerrar">✕</button></div>
+  <p id="status2" class="small">Solo en este dispositivo</p>
+  <div class="panel tools">
+    <p class="eyebrow">EXPORTAR EL MES</p>
+    <div class="two-actions"><button class="btn" id="xlsBtn">⇩ Excel</button><button class="btn" id="pdfBtn">⇩ PDF</button></div>
+    <p class="eyebrow gap">BACKUP LOCAL</p>
+    <p class="muted small">Todo se guarda en este dispositivo y funciona sin internet. Descargá una copia de vez en cuando.</p>
+    <div class="two-actions"><button class="btn" id="bkBtn">⇩ Copia JSON</button><label class="btn file-label">Restaurar copia<input type="file" id="restoreIn" accept=".json,application/json"></label></div>
+    <p class="eyebrow gap">GOOGLE DRIVE (OPCIONAL)</p>
+    <form id="cfgForm" onsubmit="return false"><label>Tu nombre (define tu archivo en la carpeta)<input id="cfgName" maxlength="30" placeholder="Daniel"></label>
+      <p class="muted small">El Client ID y la carpeta compartida van en <b>config.json</b>. Podés ver el archivo de la otra persona en solo lectura.</p>
+      <button class="lime" id="saveCfg">Guardar y sincronizar</button></form>
+    <p class="eyebrow gap">APP</p>
+    <button class="btn full" id="updBtn">⟲ Buscar actualización de la app</button>
+  </div>
+</dialog>
+
+<footer class="footer-note">Funciona sin internet · los datos se guardan en este dispositivo</footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
