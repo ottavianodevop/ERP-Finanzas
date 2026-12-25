@@ -54,23 +54,23 @@
   <div class="seg hidden" id="savSeg"><button type="button" id="segDep">Sumar al ahorro</button><button type="button" id="segGoal">Nuevo objetivo</button></div>
   <form class="sheet hidden" id="fxForm" data-kind="fixed">
     <div class="form-row"><label>Nombre del gasto<input name="name" maxlength="70" placeholder="Ej. Internet" required></label><label>Etiqueta<input name="cat" maxlength="40" placeholder="Servicios"></label></div>
-    <label>Monto $<input name="amount" type="number" min="0" step="0.01" required></label>
+    <label>Monto<input name="amount" type="number" min="0" step="0.01" required></label>
     <button class="lime">Guardar ›</button>
   </form>
   <form class="sheet hidden" id="csForm" data-kind="casual">
     <div class="form-row"><label>Nombre del gasto<input name="name" maxlength="70" placeholder="Ej. Delivery" required></label><label>Etiqueta<input name="cat" maxlength="40" placeholder="Comida"></label></div>
-    <label>Monto $<input name="amount" type="number" min="0" step="0.01" required></label>
+    <label>Monto<input name="amount" type="number" min="0" step="0.01" required></label>
     <button class="lime">Guardar ›</button>
   </form>
   <form class="sheet hidden" id="goalForm" data-kind="goal">
     <div class="form-row"><label>Motivo<input name="name" maxlength="70" placeholder="Ej. Viaje a Punta Cana" required></label><label>Plazo<input name="deadline" type="date"></label></div>
-    <label>Monto a alcanzar $<input name="target" type="number" min="1" step="0.01" required></label>
-    <label>Ahorro de este mes $ (opcional)<input name="amount" type="number" min="0" step="0.01"></label>
+    <label>Monto a alcanzar<input name="target" type="number" min="1" step="0.01" required></label>
+    <label>Ahorro de este mes (opcional)<input name="amount" type="number" min="0" step="0.01"></label>
     <button class="lime">Guardar ›</button>
   </form>
   <form class="sheet hidden" id="depForm" data-kind="dep">
     <label>Objetivo<select name="goalId" id="depGoal"></select></label>
-    <label>Monto ahorrado $<input name="amount" type="number" min="1" step="0.01" required></label>
+    <label>Monto ahorrado<input name="amount" type="number" min="1" step="0.01" required></label>
     <button class="lime">Guardar ›</button>
   </form>
 </section>
